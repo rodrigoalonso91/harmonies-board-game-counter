@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Feuille de score Harmonies",
-    "description": "Application de score manuel pour les paysages, les cartes animaux et les cartes Esprit de la Nature de Harmonies."
+    "description": "Feuille de score pour Harmonies et les modules de Crescendo."
   },
   "header": {
     "logoAlt": "Harmonies",
     "subtitle": "Feuille de score",
-    "intro": "Score manuel pour les paysages, les cartes animaux et les cartes Esprit de la Nature. Utilisez la Face A pour les rivières et la Face B pour les îles.",
+    "intro": "Feuille de score pour Harmonies et les modules de Crescendo.",
     "resetScores": "Réinitialiser le score",
     "boardSide": "Face {{side}}"
   },
@@ -22,9 +22,7 @@
     "description": "Choisissez le nombre de joueurs à table. Vous pourrez les renommer ou en ajouter ensuite.",
     "playerCount": "Nombre de joueurs",
     "playerName": "Nom du joueur {{index}}",
-    "start": "Commencer le score",
-    "quickStart": "Démarrage rapide",
-    "quickStartHelp": "Le démarrage rapide crée 2 joueurs avec des noms par défaut sur la Face A."
+    "start": "Commencer le score"
   },
   "players": {
     "defaultName": "Joueur {{index}}",
@@ -68,12 +66,12 @@
     "resetPlayerConfirm": "Tous les scores de {{name}} reviennent à zéro. Les autres joueurs ne sont pas affectés.",
     "rematch": "Revanche",
     "rematchTitle": "Commencer une revanche ?",
-    "rematchConfirm": "Tous les scores reviennent à zéro. Les mêmes joueurs, leurs noms et la face du plateau sont conservés.",
+    "rematchConfirm": "Les scores seront réinitialisés. Les joueurs, le plateau, les modules et le mode de saisie seront conservés.",
     "newGame": "Nouvelle partie",
     "newGameTitle": "Commencer une nouvelle partie ?",
     "newGameConfirm": "La partie en cours et les scores de tous les joueurs seront supprimés.",
     "boardSideTitle": "Changer de face du plateau ?",
-    "boardSideConfirm": "Passer à la Face {{side}} efface les scores d'eau de tous les joueurs.",
+    "boardSideConfirm": "Passer à la face {{side}} réinitialise ces compteurs pour tout le monde : {{groups}}.",
     "boardSideChange": "Changer de face"
   },
   "languageSwitcher": {
@@ -119,7 +117,7 @@
     "water": {
       "longestRiver": {
         "label": "Rivière la plus longue",
-        "help": "Face A uniquement. Score 0, 2, 5, 8, 11, 15, puis +4 par jeton au-delà de 6."
+        "help": "Faces A, C et D. À partir de 1 jeton, comptez 0, 2, 5, 8, 11, 15 puis 4 par jeton supplémentaire."
       },
       "islandCount": {
         "label": "Nombre d'îles",
@@ -159,6 +157,36 @@
     "landscapes": "Paysages",
     "animalCards": "Cartes animaux",
     "natureSpirit": "Esprit de la Nature",
-    "grandTotal": "Total général"
+    "grandTotal": "Total général",
+    "sanctuaries": "Sanctuaires",
+    "whispers": "Murmures"
+  },
+  "crescendo": {
+    "A": "Rivière · Comptez la plus longue rivière.",
+    "B": "Îles · Chaque île rapporte 5 points.",
+    "C": "Bâtiments · 8 points avec 4 couleurs voisines. Comptez la rivière.",
+    "D": "Irrigation · Vérifiez les cases sèches avant de compter arbres et champs. Comptez la rivière.",
+    "names": "Modifier les noms",
+    "options": "Faces C et D, Sanctuaires et Murmures",
+    "available": "Vous pouvez maintenant choisir C ou D en haut.",
+    "none": "Aucun module",
+    "edit": "Modifier les modules",
+    "save": "Enregistrer",
+    "hidden": "Les points de ces modules seront exclus pour tous les joueurs jusqu’à leur réactivation ({{names}}).",
+    "review": "Vérifiez les Murmures accompagnés. Seuls ceux avec un animal comptent désormais comme accompagnés.",
+    "unreadable": "Partie enregistrée illisible. Démarrer une nouvelle partie risque de la remplacer.",
+    "fields": "6 points par groupe d’au moins 2 jetons jaunes dont un sur une case normale.",
+    "buildings": "8 points avec au moins 4 couleurs voisines distinctes. Le rouge compte. Vérifiez les jetons du dessus.",
+    "matches": "Couleurs correspondantes",
+    "matchesHelp": "Pour chaque sanctuaire terminé, comptez les jetons voisins du dessus de l’une de ses deux couleurs. Chaque correspondance vaut 3 points.",
+    "solo": "Murmures seuls",
+    "soloHelp": "2 points par case avec un Murmure seul.",
+    "paired": "Murmures accompagnés",
+    "pairedHelp": "5 points par Murmure avec un Animal ou un Esprit. Comptez chaque case une seule fois.",
+    "animalHelp": "5 points par Murmure avec un Animal.",
+    "subtotal": "Sous-total de la catégorie · {{points}} pts",
+    "greenOnly": "2 points par arbre sur une case normale. Une case sèche voisine de l’eau devient normale.",
+    "brownGreen": "4 points par arbre sur une case normale. Une case sèche voisine de l’eau devient normale.",
+    "doubleBrownGreen": "9 points par arbre sur une case normale. Une case sèche voisine de l’eau devient normale."
   }
 }

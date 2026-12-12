@@ -1,6 +1,7 @@
 import type {
   BoardSide,
   GameSession,
+  GameModules,
   Player,
   PlayerColor,
   PlayerScoreSheet,
@@ -9,9 +10,9 @@ import type {
   SessionStatus,
 } from "@/types";
 import { MAX_PLAYERS, PLAYER_COLORS } from "@/types";
-import { clampStepIndex, createInitialSheet, normalizeWaterForSide } from "@/lib";
+import { clampStepIndex, createInitialSheet, getScoringSteps, sideChanges, isCount } from "@/lib";
 
-export const SESSION_SCHEMA_VERSION = 1;
+export const SESSION_SCHEMA_VERSION = 2;
 
 /** Acciones que operan sobre una partida ya iniciada. */
 export type SessionAction =
@@ -19,6 +20,7 @@ export type SessionAction =
   | { type: "REMOVE_PLAYER"; playerId: string }
   | { type: "RENAME_PLAYER"; playerId: string; name: string }
   | { type: "SET_ACTIVE_PLAYER"; playerId: string }
+  | { type: "SET_MODULES"; modules: GameModules }
   | { type: "SET_BOARD_SIDE"; boardSide: BoardSide }
   | { type: "UPDATE_SHEET"; playerId: string; patch: PlayerScoreSheetPatch }
   | { type: "RESET_PLAYER_SCORES"; playerId: string }
@@ -50,7 +52,7 @@ export function createPlayer(
  * Crea una partida. `names` define la cantidad de jugadores (invariante I1);
  * un nombre vacío se resuelve al nombre por defecto en la capa de UI.
  */
-export function createGameSession(names: string[], boardSide: BoardSide): GameSession {
+export function createGameSession(names: string[], boardSide: BoardSide, modules: GameModules): GameSession {
   const requested = names.length === 0 ? [""] : names.slice(0, MAX_PLAYERS);
   const players = requested.reduce<Player[]>(
     (created, name) => [...created, createPlayer(boardSide, created, name.trim())],
@@ -62,6 +64,7 @@ export function createGameSession(names: string[], boardSide: BoardSide): GameSe
     id: crypto.randomUUID(),
     schemaVersion: SESSION_SCHEMA_VERSION,
     boardSide,
+    modules,
     players,
     activePlayerId: players[0].id,
     scoringMode: "by-player",
@@ -151,24 +154,45 @@ function reduce(session: GameSession, action: SessionAction): GameSession {
       return { ...session, activePlayerId: action.playerId };
     }
 
+    case "SET_MODULES": {
+      const { modules } = action;
+      if (modules.natureSpirits === session.modules.natureSpirits &&
+          modules.sanctuaries === session.modules.sanctuaries &&
+          modules.whispers === session.modules.whispers) return session;
+      const previous = getScoringSteps(session)[session.activeStepIndex];
+      const steps = getScoringSteps({ ...session, modules });
+      // Buscar el mismo paso o el siguiente habilitado en el orden completo.
+      const order = getScoringSteps({
+        boardSide: session.boardSide,
+        modules: { natureSpirits: true, sanctuaries: true, whispers: true },
+      }).map((step) => step.id);
+      const index = steps.findIndex((step) => order.indexOf(step.id) >= order.indexOf(previous.id));
+      return { ...session, modules, activeStepIndex: index < 0 ? steps.length - 1 : index };
+    }
+
     case "SET_BOARD_SIDE": {
       if (session.boardSide === action.boardSide) return session;
-
-      // Invariante I4/I5: el lado es único y normaliza el agua de todos los jugadores.
+      const changes = sideChanges(session, action.boardSide);
       return {
         ...session,
         boardSide: action.boardSide,
-        players: session.players.map((player) => ({
-          ...player,
-          sheet: {
-            ...player.sheet,
-            water: normalizeWaterForSide(player.sheet.water, action.boardSide),
-          },
-        })),
+        players: session.players.map((player) => {
+          const sheet = { ...player.sheet };
+          const initial = createInitialSheet(action.boardSide);
+          if (changes.water) sheet.water = initial.water;
+          if (changes.buildings) sheet.validBuildings = 0;
+          if (changes.irrigation) {
+            sheet.trees = initial.trees;
+            sheet.fieldGroups = 0;
+          }
+          return { ...player, sheet };
+        }),
       };
     }
 
     case "UPDATE_SHEET":
+      if ([action.patch.sanctuaryMatches, action.patch.soloWhispers, action.patch.pairedWhispers]
+        .some((count) => count !== undefined && !isCount(count))) return session;
       return {
         ...session,
         players: mapPlayer(session, action.playerId, (player) => ({
@@ -208,7 +232,7 @@ function reduce(session: GameSession, action: SessionAction): GameSession {
         : { ...session, scoringMode: action.mode };
 
     case "SET_ACTIVE_STEP": {
-      const index = clampStepIndex(action.index);
+      const index = clampStepIndex(action.index, getScoringSteps(session).length);
       return session.activeStepIndex === index ? session : { ...session, activeStepIndex: index };
     }
 
@@ -220,11 +244,4 @@ function reduce(session: GameSession, action: SessionAction): GameSession {
 export function gameSessionReducer(session: GameSession, action: SessionAction): GameSession {
   const next = reduce(session, action);
   return next === session ? session : { ...next, updatedAt: Date.now() };
-}
-
-/** Hay datos de agua que se perderían al cambiar de lado del tablero. */
-export function hasWaterProgress(session: GameSession): boolean {
-  return session.players.some(
-    (player) => player.sheet.water.longestRiver > 0 || player.sheet.water.islandCount > 1,
-  );
 }

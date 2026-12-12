@@ -28,8 +28,8 @@ export function useActivePlayer(): ActivePlayerContext {
     session.players[0];
 
   const score = useMemo(
-    () => calculateScore(player.sheet, session.boardSide),
-    [player.sheet, session.boardSide],
+    () => calculateScore(player.sheet, session),
+    [player.sheet, session],
   );
 
   const updateSheet = useCallback(
@@ -56,8 +56,8 @@ export function usePlayerStandings(): PlayerStanding[] {
   const { session } = useGameSession();
 
   return useMemo(
-    () => calculateStandings(session.players, session.boardSide),
-    [session.players, session.boardSide],
+    () => calculateStandings(session.players, session),
+    [session.players, session],
   );
 }
 
@@ -66,7 +66,7 @@ export function useRankedPlayers(): RankedPlayer[] {
   const { session } = useGameSession();
 
   return useMemo(
-    () => rankPlayers(session.players, session.boardSide),
-    [session.players, session.boardSide],
+    () => rankPlayers(session.players, session),
+    [session.players, session],
   );
 }

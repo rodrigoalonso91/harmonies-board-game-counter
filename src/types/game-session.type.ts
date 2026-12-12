@@ -19,15 +19,25 @@ export interface Player {
 export type SessionStatus = "setup" | "scoring" | "finished";
 
 /**
- * `by-player`: un jugador y sus 11 campos (modo original).
+ * `by-player`: un jugador y sus campos activos.
  * `by-category`: una categoría y todos los jugadores.
  */
 export type ScoringMode = "by-player" | "by-category";
 
-export interface GameSession {
+export interface GameModules {
+  natureSpirits: boolean;
+  sanctuaries: boolean;
+  whispers: boolean;
+}
+
+export interface ScoringConfig {
+  boardSide: BoardSide;
+  modules: GameModules;
+}
+
+export interface GameSession extends ScoringConfig {
   id: string;
   schemaVersion: number;
-  boardSide: BoardSide;
   /** Invariante I1: entre 1 y MAX_PLAYERS jugadores. */
   players: Player[];
   /** Invariante I2: siempre referencia a un jugador existente. */

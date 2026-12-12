@@ -1,9 +1,12 @@
 import type {
   BoardSide,
+  ScoringConfig,
   LandscapeBreakdown,
   PlayerScoreSheet,
   ScoreBreakdown,
 } from "@/types";
+
+import { RULES } from "./rules";
 
 const RIVER_SCORES: Record<number, number> = {
   0: 0,
@@ -15,8 +18,9 @@ const RIVER_SCORES: Record<number, number> = {
   6: 15,
 };
 
-export function scoreTrees(input: PlayerScoreSheet["trees"]): number {
-  return (input.greenOnly * 1) + (input.brownGreen * 3) + (input.doubleBrownGreen * 7);
+export function scoreTrees(side: BoardSide, input: PlayerScoreSheet["trees"]): number {
+  const [short, medium, tall] = RULES[side].trees;
+  return input.greenOnly * short + input.brownGreen * medium + input.doubleBrownGreen * tall;
 }
 
 export function scoreMountains(input: PlayerScoreSheet["mountains"]): number {
@@ -27,12 +31,12 @@ export function scoreMountains(input: PlayerScoreSheet["mountains"]): number {
   return (scoringHeight1 * 1) + (scoringHeight2 * 3) + (scoringHeight3 * 7);
 }
 
-export function scoreFields(fieldGroups: number): number {
-  return fieldGroups * 5;
+export function scoreFields(side: BoardSide, fieldGroups: number): number {
+  return fieldGroups * RULES[side].field;
 }
 
 export function scoreWater(side: BoardSide, water: PlayerScoreSheet["water"]): number {
-  if (side === "B") {
+  if (RULES[side].water === "islands") {
     return water.islandCount * 5;
   }
 
@@ -43,19 +47,19 @@ export function scoreWater(side: BoardSide, water: PlayerScoreSheet["water"]): n
   return 15 + ((water.longestRiver - 6) * 4);
 }
 
-export function scoreBuildings(validBuildings: number): number {
-  return validBuildings * 5;
+export function scoreBuildings(side: BoardSide, validBuildings: number): number {
+  return validBuildings * RULES[side].building;
 }
 
 export function calculateLandscapeBreakdown(
   sheet: PlayerScoreSheet,
   boardSide: BoardSide,
 ): LandscapeBreakdown {
-  const trees = scoreTrees(sheet.trees);
+  const trees = scoreTrees(boardSide, sheet.trees);
   const mountains = scoreMountains(sheet.mountains);
-  const fields = scoreFields(sheet.fieldGroups);
+  const fields = scoreFields(boardSide, sheet.fieldGroups);
   const water = scoreWater(boardSide, sheet.water);
-  const buildings = scoreBuildings(sheet.validBuildings);
+  const buildings = scoreBuildings(boardSide, sheet.validBuildings);
 
   return {
     trees,
@@ -69,16 +73,20 @@ export function calculateLandscapeBreakdown(
 
 export function calculateScore(
   sheet: PlayerScoreSheet,
-  boardSide: BoardSide,
+  { boardSide, modules }: ScoringConfig,
 ): ScoreBreakdown {
   const landscapes = calculateLandscapeBreakdown(sheet, boardSide);
   const animals = sheet.animalPoints;
-  const natureSpirits = sheet.natureSpiritPoints;
+  const natureSpirits = modules.natureSpirits ? sheet.natureSpiritPoints : 0;
+  const sanctuaries = modules.sanctuaries ? sheet.sanctuaryMatches * 3 : 0;
+  const whispers = modules.whispers ? sheet.soloWhispers * 2 + sheet.pairedWhispers * 5 : 0;
 
   return {
     landscapes,
     animals,
     natureSpirits,
-    total: landscapes.total + animals + natureSpirits,
+    sanctuaries,
+    whispers,
+    total: landscapes.total + animals + natureSpirits + sanctuaries + whispers,
   };
 }

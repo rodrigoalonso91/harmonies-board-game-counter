@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 interface Props {
@@ -28,20 +28,16 @@ export function NumberStepper({
   max = 150,
 }: Props) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(String(value));
-
-  useEffect(() => {
-    setDraft(String(value));
-  }, [value]);
+  // Solo se mantiene un borrador mientras se escribe. Al salir del campo,
+  // los cambios de jugador, tablero o categoría se reflejan en el mismo render.
+  const [draft, setDraft] = useState<string | null>(null);
 
   const commit = (raw: string) => {
-    if (raw === "") {
-      onChange(min);
-      return;
+    setDraft(null);
+    const count = raw === "" ? min : Number(raw);
+    if (Number.isSafeInteger(count)) {
+      onChange(Math.min(max, Math.max(min, count)));
     }
-    const clamped = Math.min(max, Math.max(min, Number(raw)));
-    onChange(clamped);
-    setDraft(String(clamped));
   };
 
   // Los pasos operan sobre el valor confirmado, no sobre el borrador que se esté tipeando.
@@ -65,7 +61,7 @@ export function NumberStepper({
         aria-label={label}
         min={min}
         max={max}
-        value={draft}
+        value={draft ?? String(value)}
         disabled={disabled}
         onFocus={(event) => event.target.select()}
         onChange={(event) => {
@@ -73,7 +69,7 @@ export function NumberStepper({
           setDraft(next);
           if (next !== "") {
             const parsed = Number(next);
-            if (!Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+            if (Number.isSafeInteger(parsed) && parsed >= min && parsed <= max) {
               onChange(parsed);
             }
           }

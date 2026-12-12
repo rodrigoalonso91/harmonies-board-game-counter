@@ -1,7 +1,6 @@
 "use client";
 import { useTranslation } from "react-i18next";
 import type { ScoringStep } from "@/lib";
-import { SCORING_STEP_COUNT } from "@/lib";
 import { Token } from "../Token";
 
 interface Props {
@@ -42,7 +41,7 @@ export function StepNavigator({ steps, activeIndex, onSelect }: Props) {
         })}
       </div>
       <p className="shrink-0 text-sm font-semibold text-slate-500">
-        {t("steps.progress", { current: activeIndex + 1, total: SCORING_STEP_COUNT })}
+        {t("steps.progress", { current: activeIndex + 1, total: steps.length })}
       </p>
     </div>
   );

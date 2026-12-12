@@ -1,1 +1,1 @@
-export type TokenKind = 'building' | 'water' | 'field' | 'grass' | 'mountain' | 'animal' | 'spirit';
+export type TokenKind = 'building' | 'water' | 'field' | 'grass' | 'mountain' | 'animal' | 'spirit' | 'sanctuary' | 'whisper';

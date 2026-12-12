@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Hoja de puntuación de Harmonies",
-    "description": "App de puntuación manual para paisajes, cartas de animales y cartas del Espíritu de la Naturaleza de Harmonies."
+    "description": "Planilla de puntuación para Harmonies y los módulos de Crescendo."
   },
   "header": {
     "logoAlt": "Harmonies",
     "subtitle": "Hoja de puntuación",
-    "intro": "Puntuación manual para paisajes, cartas de animales y cartas del Espíritu de la Naturaleza. Usa el Lado A para ríos y el Lado B para islas.",
+    "intro": "Planilla de puntuación para Harmonies y los módulos de Crescendo.",
     "resetScores": "Reiniciar puntuación",
     "boardSide": "Lado {{side}}"
   },
@@ -22,9 +22,7 @@
     "description": "Elegí cuántos jugadores hay en la mesa. Después podés renombrarlos o agregar más.",
     "playerCount": "Cantidad de jugadores",
     "playerName": "Nombre del jugador {{index}}",
-    "start": "Empezar a puntuar",
-    "quickStart": "Empezar rápido",
-    "quickStartHelp": "Empezar rápido crea 2 jugadores con nombres por defecto en el Lado A."
+    "start": "Empezar a puntuar"
   },
   "players": {
     "defaultName": "Jugador {{index}}",
@@ -68,12 +66,12 @@
     "resetPlayerConfirm": "Todos los puntajes de {{name}} vuelven a cero. Los demás jugadores no se ven afectados.",
     "rematch": "Revancha",
     "rematchTitle": "¿Empezar una revancha?",
-    "rematchConfirm": "Todos los puntajes vuelven a cero. Se mantienen los mismos jugadores, sus nombres y el lado del tablero.",
+    "rematchConfirm": "Se reinician los puntajes y se conservan jugadores, tablero, módulos y modo de carga.",
     "newGame": "Nueva partida",
     "newGameTitle": "¿Empezar una nueva partida?",
     "newGameConfirm": "Se borran la partida actual y los puntajes de todos los jugadores.",
     "boardSideTitle": "¿Cambiar el lado del tablero?",
-    "boardSideConfirm": "Pasar al Lado {{side}} borra los puntajes de agua de todos los jugadores.",
+    "boardSideConfirm": "Cambiar al lado {{side}} reiniciará estos conteos para toda la mesa: {{groups}}.",
     "boardSideChange": "Cambiar de lado"
   },
   "languageSwitcher": {
@@ -119,7 +117,7 @@
     "water": {
       "longestRiver": {
         "label": "Río más largo",
-        "help": "Solo Lado A. Puntúa 0, 2, 5, 8, 11, 15, y luego +4 por cada ficha sobre 6."
+        "help": "Lados A, C y D. A partir de 1 ficha, sumá 0, 2, 5, 8, 11, 15 y luego 4 por ficha adicional."
       },
       "islandCount": {
         "label": "Cantidad de islas",
@@ -159,6 +157,36 @@
     "landscapes": "Paisajes",
     "animalCards": "Cartas de animales",
     "natureSpirit": "Espíritu de la Naturaleza",
-    "grandTotal": "Total general"
+    "grandTotal": "Total general",
+    "sanctuaries": "Santuarios",
+    "whispers": "Susurros"
+  },
+  "crescendo": {
+    "A": "Río · Contá el río más largo.",
+    "B": "Islas · Cada isla vale 5 puntos.",
+    "C": "Edificios · 8 puntos con 4 colores vecinos. El agua se cuenta como río.",
+    "D": "Riego · Revisá los espacios secos antes de contar árboles y campos. El agua se cuenta como río.",
+    "names": "Editar nombres",
+    "options": "Caras C y D, Santuarios y Susurros",
+    "available": "Ya podés elegir C o D en el selector de tablero.",
+    "none": "Sin módulos",
+    "edit": "Editar módulos",
+    "save": "Guardar cambios",
+    "hidden": "Se excluirán los puntos de {{names}} para toda la mesa. Al reactivar cada módulo recuperarás sus puntos.",
+    "review": "Revisá los Susurros acompañados. Ahora solo cuentan los que comparten espacio con un animal.",
+    "unreadable": "No se pudo leer la partida guardada. Empezar otra puede reemplazarla.",
+    "fields": "6 puntos por grupo de 2 o más fichas amarillas con al menos una en un espacio normal.",
+    "buildings": "8 puntos con al menos 4 colores vecinos distintos, incluido el rojo como opción. Contá solo fichas superiores.",
+    "matches": "Coincidencias de color",
+    "matchesHelp": "Por cada santuario completado, sumá 1 por cada vecino cuya ficha superior coincida con uno de sus dos colores. Cada coincidencia vale 3 puntos.",
+    "solo": "Susurros solos",
+    "soloHelp": "2 puntos por espacio con un Susurro solo.",
+    "paired": "Susurros acompañados",
+    "pairedHelp": "5 puntos por Susurro con un Animal o Espíritu. Contá cada espacio una sola vez.",
+    "animalHelp": "5 puntos por Susurro con un Animal.",
+    "subtotal": "Subtotal de la categoría · {{points}} pts",
+    "greenOnly": "2 puntos por árbol en espacio normal. El agua adyacente vuelve normal un espacio seco.",
+    "brownGreen": "4 puntos por árbol en espacio normal. El agua adyacente vuelve normal un espacio seco.",
+    "doubleBrownGreen": "9 puntos por árbol en espacio normal. El agua adyacente vuelve normal un espacio seco."
   }
 }

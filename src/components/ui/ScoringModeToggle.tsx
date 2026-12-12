@@ -17,7 +17,7 @@ export function ScoringModeToggle({ mode, onChange }: Props) {
 
   return (
     <div
-      className="inline-flex rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur"
+      className="inline-flex max-w-full flex-wrap rounded-3xl border border-white/20 bg-white/10 p-1 backdrop-blur"
       role="group"
       aria-label={t("scoringMode.label")}
     >

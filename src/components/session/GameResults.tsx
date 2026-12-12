@@ -1,29 +1,11 @@
 "use client";
 import { useTranslation } from "react-i18next";
-import type { ScoreBreakdown } from "@/types";
+import { scoreRows } from "@/lib/score-rows";
 import { useGameSession, useRankedPlayers } from "@/state";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { Section } from "../ui";
 import { AppHeader } from "./AppHeader";
 import { PLAYER_DOT_CLASS, usePlayerName } from "./player-presentation";
-
-interface CategoryRow {
-  labelKey: string;
-  value: (score: ScoreBreakdown) => number;
-  emphasized?: boolean;
-}
-
-const CATEGORY_ROWS: CategoryRow[] = [
-  { labelKey: "totals.trees", value: (score) => score.landscapes.trees },
-  { labelKey: "totals.mountains", value: (score) => score.landscapes.mountains },
-  { labelKey: "totals.fields", value: (score) => score.landscapes.fields },
-  { labelKey: "totals.water", value: (score) => score.landscapes.water },
-  { labelKey: "totals.buildings", value: (score) => score.landscapes.buildings },
-  { labelKey: "totals.landscapes", value: (score) => score.landscapes.total, emphasized: true },
-  { labelKey: "totals.animalCards", value: (score) => score.animals },
-  { labelKey: "totals.natureSpirit", value: (score) => score.natureSpirits },
-  { labelKey: "totals.grandTotal", value: (score) => score.total, emphasized: true },
-];
 
 export function GameResults() {
   const { t } = useTranslation();
@@ -129,7 +111,7 @@ export function GameResults() {
                 </tr>
               </thead>
               <tbody>
-                {CATEGORY_ROWS.map((row) => (
+                {scoreRows(session.modules).map((row) => (
                   <tr key={row.labelKey}>
                     <th
                       scope="row"

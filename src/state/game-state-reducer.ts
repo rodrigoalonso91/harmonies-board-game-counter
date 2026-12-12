@@ -1,4 +1,4 @@
-import type { BoardSide, GameSession } from "@/types";
+import type { BoardSide, GameModules, GameSession } from "@/types";
 import {
   createGameSession,
   gameSessionReducer,
@@ -13,20 +13,22 @@ import {
  */
 export interface GameState {
   hydrated: boolean;
+  unreadable: boolean;
   session: GameSession | null;
   savedSession: GameSession | null;
 }
 
 export type GameStateAction =
-  | { type: "HYDRATE"; savedSession: GameSession | null }
+  | { type: "HYDRATE"; unreadable: boolean; savedSession: GameSession | null }
   | { type: "RESUME_SAVED" }
   | { type: "DISCARD_SAVED" }
-  | { type: "START_SESSION"; names: string[]; boardSide: BoardSide }
+  | { type: "START_SESSION"; names: string[]; boardSide: BoardSide; modules: GameModules }
   | { type: "NEW_GAME" }
   | SessionAction;
 
 export const INITIAL_GAME_STATE: GameState = {
   hydrated: false,
+  unreadable: false,
   session: null,
   savedSession: null,
 };
@@ -37,7 +39,7 @@ export function gameStateReducer(state: GameState, action: GameStateAction): Gam
       // Se ofrece continuar cualquier partida guardada, incluida una en la
       // pantalla de resultados: desde ahí todavía se puede volver a corregir
       // puntajes, así que descartarla perdería datos.
-      return { hydrated: true, session: null, savedSession: action.savedSession };
+      return { hydrated: true, unreadable: action.unreadable, session: null, savedSession: action.savedSession };
 
     case "RESUME_SAVED":
       if (!state.savedSession) return state;
@@ -49,7 +51,8 @@ export function gameStateReducer(state: GameState, action: GameStateAction): Gam
     case "START_SESSION":
       return {
         ...state,
-        session: createGameSession(action.names, action.boardSide),
+        unreadable: false,
+        session: createGameSession(action.names, action.boardSide, action.modules),
         savedSession: null,
       };
 

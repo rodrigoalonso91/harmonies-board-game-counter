@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Harmonies Score Sheet",
-    "description": "Manual scoring app for Harmonies landscapes, animal cards, and Nature's Spirit cards."
+    "description": "Score sheet for Harmonies and the Crescendo modules."
   },
   "header": {
     "logoAlt": "Harmonies",
     "subtitle": "Score Sheet",
-    "intro": "Manual scoring for landscapes, animal cards, and Nature's Spirit cards. Use Side A for rivers and Side B for islands.",
+    "intro": "Score sheet for Harmonies and the Crescendo modules.",
     "resetScores": "Reset scores",
     "boardSide": "Side {{side}}"
   },
@@ -22,9 +22,7 @@
     "description": "Choose how many players are at the table. You can rename them or add more later.",
     "playerCount": "Number of players",
     "playerName": "Player {{index}} name",
-    "start": "Start scoring",
-    "quickStart": "Quick start",
-    "quickStartHelp": "Quick start creates 2 players with default names on Side A."
+    "start": "Start scoring"
   },
   "players": {
     "defaultName": "Player {{index}}",
@@ -68,12 +66,12 @@
     "resetPlayerConfirm": "All of {{name}}'s scores go back to zero. The other players are not affected.",
     "rematch": "Rematch",
     "rematchTitle": "Start a rematch?",
-    "rematchConfirm": "Every score goes back to zero. The same players, names and board side are kept.",
+    "rematchConfirm": "Reset scores and keep players, board, modules and scoring mode.",
     "newGame": "New game",
     "newGameTitle": "Start a new game?",
     "newGameConfirm": "The current game and every player's scores will be deleted.",
     "boardSideTitle": "Change board side?",
-    "boardSideConfirm": "Switching to Side {{side}} clears the water scores of every player.",
+    "boardSideConfirm": "Switching to side {{side}} resets these counts for all players: {{groups}}.",
     "boardSideChange": "Change side"
   },
   "languageSwitcher": {
@@ -119,7 +117,7 @@
     "water": {
       "longestRiver": {
         "label": "Longest river",
-        "help": "Side A only. Score 0, 2, 5, 8, 11, 15, then +4 per token above 6."
+        "help": "Sides A, C and D. Starting at length 1, score 0, 2, 5, 8, 11, 15, then 4 per additional token."
       },
       "islandCount": {
         "label": "Island count",
@@ -159,6 +157,36 @@
     "landscapes": "Landscapes",
     "animalCards": "Animal cards",
     "natureSpirit": "Nature's Spirit",
-    "grandTotal": "Grand total"
+    "grandTotal": "Grand total",
+    "sanctuaries": "Sanctuaries",
+    "whispers": "Whispers"
+  },
+  "crescendo": {
+    "A": "River · Count the longest river.",
+    "B": "Islands · Each island scores 5 points.",
+    "C": "Buildings · 8 points with 4 adjacent colors. Score water as a river.",
+    "D": "Irrigation · Check dry spaces before counting trees and fields. Score water as a river.",
+    "names": "Edit names",
+    "options": "Sides C and D, Sanctuaries and Whispers",
+    "available": "You can now select C or D above.",
+    "none": "No modules",
+    "edit": "Edit modules",
+    "save": "Save changes",
+    "hidden": "Points will be excluded for all players until you re-enable these modules ({{names}}).",
+    "review": "Check paired Whispers. Only those sharing a space with an animal count as paired now.",
+    "unreadable": "Could not read the saved game. Starting another game may replace it.",
+    "fields": "6 points per group of 2 or more yellow tokens with at least one on a normal space.",
+    "buildings": "8 points with at least 4 different adjacent colors. Red counts. Check only top tokens.",
+    "matches": "Color matches",
+    "matchesHelp": "For each completed sanctuary, count each adjacent top token matching either color. Each match scores 3 points.",
+    "solo": "Solo Whispers",
+    "soloHelp": "2 points per space with a lone Whisper.",
+    "paired": "Paired Whispers",
+    "pairedHelp": "5 points per Whisper with an Animal or Spirit. Count each space once.",
+    "animalHelp": "5 points per Whisper with an Animal.",
+    "subtotal": "Category subtotal · {{points}} pts",
+    "greenOnly": "2 points per tree on a normal space. Adjacent water turns a dry space into a normal space.",
+    "brownGreen": "4 points per tree on a normal space. Adjacent water turns a dry space into a normal space.",
+    "doubleBrownGreen": "9 points per tree on a normal space. Adjacent water turns a dry space into a normal space."
   }
 }

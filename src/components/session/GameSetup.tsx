@@ -5,21 +5,32 @@ import type { BoardSide } from "@/types";
 import { MAX_PLAYERS } from "@/types";
 import { useGameState } from "@/state";
 import { LanguageSwitcher } from "../LanguageSwitcher";
-import { BoardSideToggle, Section } from "../ui";
+import { BoardSideToggle, ConfirmDialog, Section } from "../ui";
+import { DEFAULT_MODULES } from "@/lib";
 import { AppHeader } from "./AppHeader";
+import { ModuleOptions } from "./ModuleControls";
 
 const PLAYER_COUNTS = Array.from({ length: MAX_PLAYERS }, (_, index) => index + 1);
-const QUICK_START_PLAYERS = 2;
+const DEFAULT_PLAYERS = 2;
 
 export function GameSetup() {
   const { t } = useTranslation();
-  const { dispatch } = useGameState();
-  const [playerCount, setPlayerCount] = useState(QUICK_START_PLAYERS);
+  const { state, dispatch } = useGameState();
+  const [playerCount, setPlayerCount] = useState(DEFAULT_PLAYERS);
   const [names, setNames] = useState<string[]>(() => Array(MAX_PLAYERS).fill(""));
   const [boardSide, setBoardSide] = useState<BoardSide>("A");
 
-  const startSession = (count: number, sessionNames: string[], side: BoardSide) =>
-    dispatch({ type: "START_SESSION", names: sessionNames.slice(0, count), boardSide: side });
+  const [modules, setModules] = useState(DEFAULT_MODULES);
+  const [expanded, setExpanded] = useState(false);
+  const [replace, setReplace] = useState(false);
+  const summary = [
+    (boardSide === "C" || boardSide === "D") && t("header.boardSide", { side: boardSide }),
+    modules.sanctuaries && t("totals.sanctuaries"),
+    modules.whispers && t("totals.whispers"),
+  ].filter(Boolean).join(", ");
+
+  const startSession = () =>
+    dispatch({ type: "START_SESSION", names: names.slice(0, playerCount), boardSide, modules });
 
   const updateName = (index: number, name: string) =>
     setNames((current) => current.map((value, position) => (position === index ? name : value)));
@@ -29,7 +40,8 @@ export function GameSetup() {
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <AppHeader>
           <LanguageSwitcher />
-          <BoardSideToggle side={boardSide} onChange={setBoardSide} />
+          <BoardSideToggle side={boardSide} onChange={setBoardSide} expanded={expanded} />
+          <p aria-live="polite" className="max-w-xs text-sm text-slate-200">{t("crescendo." + boardSide)}</p>
         </AppHeader>
 
         <Section title={t("setup.title")} description={t("setup.description")}>
@@ -56,45 +68,66 @@ export function GameSetup() {
             </div>
           </fieldset>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {names.slice(0, playerCount).map((name, index) => (
-              <label
-                key={index}
-                className="grid gap-2 rounded-3xl border border-slate-200 bg-white p-4"
-              >
-                <span className="text-sm font-semibold text-slate-900">
-                  {t("setup.playerName", { index: index + 1 })}
-                </span>
-                <input
-                  type="text"
-                  value={name}
-                  maxLength={20}
-                  placeholder={t("players.defaultName", { index: index + 1 })}
-                  onChange={(event) => updateName(index, event.target.value)}
-                  className="h-11 rounded-2xl border border-slate-300 bg-white px-4 text-base text-slate-950 outline-none transition focus:border-amber-500"
-                />
-              </label>
-            ))}
+          <details className="mt-4">
+            <summary className="cursor-pointer py-3 text-sm font-semibold">{t("crescendo.names")}</summary>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {names.slice(0, playerCount).map((name, index) => (
+                <label
+                  key={index}
+                  className="grid gap-2 rounded-3xl border border-slate-200 bg-white p-4"
+                >
+                  <span className="text-sm font-semibold text-slate-900">
+                    {t("setup.playerName", { index: index + 1 })}
+                  </span>
+                  <input
+                    type="text"
+                    value={name}
+                    maxLength={20}
+                    placeholder={t("players.defaultName", { index: index + 1 })}
+                    onChange={(event) => updateName(index, event.target.value)}
+                    className="h-11 min-w-0 rounded-2xl border border-slate-300 bg-white px-4 text-base text-slate-950 outline-none transition focus:border-amber-500"
+                  />
+                </label>
+              ))}
+            </div>
+          </details>
+          <div className="mt-4">
+            <ModuleOptions group="base" modules={modules} onChange={setModules} />
           </div>
-
+          <button
+            type="button"
+            aria-expanded={expanded}
+            className="my-3 flex w-full items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-4 text-left"
+            onClick={() => setExpanded(!expanded)}
+          >
+            <span>
+              <strong>Crescendo</strong>
+              <span aria-live="polite" className="block text-sm text-slate-500">
+                {expanded ? t("crescendo.available") : summary || t("crescendo.options")}
+              </span>
+            </span>
+            <span aria-hidden>{expanded ? "▴" : "▾"}</span>
+          </button>
+          {expanded && <ModuleOptions group="expansion" modules={modules} onChange={setModules} />}
+          {state.unreadable && <p role="alert">{t("crescendo.unreadable")}</p>}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={() => startSession(playerCount, names, boardSide)}
+              onClick={() => state.unreadable ? setReplace(true) : startSession()}
               className="rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
             >
               {t("setup.start")}
             </button>
-            <button
-              type="button"
-              onClick={() => startSession(QUICK_START_PLAYERS, Array(MAX_PLAYERS).fill(""), "A")}
-              className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-500 hover:text-slate-950"
-            >
-              {t("setup.quickStart")}
-            </button>
           </div>
-          <p className="mt-3 text-xs leading-5 text-slate-500">{t("setup.quickStartHelp")}</p>
         </Section>
+        <ConfirmDialog
+          open={replace}
+          title={t("session.newGameTitle")}
+          description={t("crescendo.unreadable")}
+          confirmLabel={t("setup.start")}
+          onCancel={() => setReplace(false)}
+          onConfirm={startSession}
+        />
       </div>
     </main>
   );

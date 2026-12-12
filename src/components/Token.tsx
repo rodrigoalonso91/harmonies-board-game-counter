@@ -6,6 +6,8 @@ import buildingToken from "@/assets/building-token.png";
 import waterToken from "@/assets/water-token.png";
 import animalToken from "@/assets/animal-token.png";
 import spiritToken from "@/assets/spirit-token.png";
+import sanctuary from "@/assets/sanctuary-token.png";
+import whisper from "@/assets/whisper-token.png";
 import { TokenKind } from "@/types";
 
 interface Props {
@@ -25,6 +27,8 @@ export function Token({ kind, size = 20 }: Props) {
 }
 
 const tokens = {
+  sanctuary,
+  whisper,
   building: buildingToken,
   water: waterToken,
   field: fieldToken,

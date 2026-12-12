@@ -29,7 +29,7 @@ export function GameSessionProvider({ children }: PropsWithChildren) {
 
   // La lectura ocurre solo en el cliente: el servidor no tiene localStorage.
   useEffect(() => {
-    dispatch({ type: "HYDRATE", savedSession: loadSession() });
+    dispatch({ type: "HYDRATE", ...loadSession() });
   }, []);
 
   useEffect(() => {
@@ -38,14 +38,14 @@ export function GameSessionProvider({ children }: PropsWithChildren) {
     const timeout = setTimeout(() => {
       if (state.session) {
         saveSession(state.session);
-      } else if (!state.savedSession) {
+      } else if (!state.savedSession && !state.unreadable) {
         // Sin partida activa ni partida ofrecida para continuar: no queda nada que guardar.
         clearSession();
       }
     }, PERSIST_DEBOUNCE_MS);
 
     return () => clearTimeout(timeout);
-  }, [state.hydrated, state.session, state.savedSession]);
+  }, [state.hydrated, state.session, state.savedSession, state.unreadable]);
 
   const value = useMemo(() => ({ state, dispatch }), [state]);
 

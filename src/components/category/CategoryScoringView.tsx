@@ -1,7 +1,7 @@
 "use client";
 import { useTranslation } from "react-i18next";
 import { MAX_PLAYERS } from "@/types";
-import { clampStepIndex, getScoringSteps, SCORING_STEP_COUNT } from "@/lib";
+import { clampStepIndex, getScoringSteps } from "@/lib";
 import { useGameSession, usePlayerStandings } from "@/state";
 import { Token } from "../Token";
 import { Section } from "../ui";
@@ -17,10 +17,10 @@ export function CategoryScoringView() {
   const resolvePlayerName = usePlayerName();
   const rename = usePlayerRename();
 
-  const steps = getScoringSteps(session.boardSide);
-  const activeIndex = clampStepIndex(session.activeStepIndex);
+  const steps = getScoringSteps(session);
+  const activeIndex = clampStepIndex(session.activeStepIndex, steps.length);
   const step = steps[activeIndex];
-  const isLastStep = activeIndex === SCORING_STEP_COUNT - 1;
+  const isLastStep = activeIndex === steps.length - 1;
 
   const goToStep = (index: number) => dispatch({ type: "SET_ACTIVE_STEP", index });
 

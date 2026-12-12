@@ -1,4 +1,4 @@
-import type { BoardSide, Player, ScoreBreakdown } from "@/types";
+import type { ScoringConfig, Player, ScoreBreakdown } from "@/types";
 import { calculateScore } from "./scoring";
 
 export interface PlayerStanding {
@@ -13,10 +13,10 @@ export interface RankedPlayer extends PlayerStanding {
   tied: boolean;
 }
 
-export function calculateStandings(players: Player[], boardSide: BoardSide): PlayerStanding[] {
+export function calculateStandings(players: Player[], config: ScoringConfig): PlayerStanding[] {
   return players.map((player) => ({
     player,
-    score: calculateScore(player.sheet, boardSide),
+    score: calculateScore(player.sheet, config),
   }));
 }
 
@@ -25,8 +25,8 @@ export function calculateStandings(players: Player[], boardSide: BoardSide): Pla
  * reglamento oficial no está verificado en este punto, así que los empates se
  * muestran como tales en lugar de inventar un ganador.
  */
-export function rankPlayers(players: Player[], boardSide: BoardSide): RankedPlayer[] {
-  const standings = calculateStandings(players, boardSide);
+export function rankPlayers(players: Player[], config: ScoringConfig): RankedPlayer[] {
+  const standings = calculateStandings(players, config);
   const sorted = [...standings].sort((a, b) => b.score.total - a.score.total);
 
   return sorted.map((standing) => ({

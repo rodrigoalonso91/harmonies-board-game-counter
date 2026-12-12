@@ -1,5 +1,7 @@
 import type { BoardSide, PlayerScoreSheet } from "@/types";
 
+import { RULES } from "./rules";
+
 export const INITIAL_SHEET: PlayerScoreSheet = {
   trees: {
     greenOnly: 0,
@@ -20,19 +22,22 @@ export const INITIAL_SHEET: PlayerScoreSheet = {
     islandCount: 0,
   },
   validBuildings: 0,
+  sanctuaryMatches: 0,
+  soloWhispers: 0,
+  pairedWhispers: 0,
   animalPoints: 0,
   natureSpiritPoints: 0,
 };
 
 /**
- * Invariante I5: el lado A puntúa el río más largo y no tiene islas; el lado B
+ * Invariante I5: cada lado salvo B puntúa el río más largo y no tiene islas; el lado B
  * puntúa islas (mínimo 1) y no tiene río.
  */
 export function normalizeWaterForSide(
   water: PlayerScoreSheet["water"],
   boardSide: BoardSide,
 ): PlayerScoreSheet["water"] {
-  if (boardSide === "A") {
+  if (RULES[boardSide].water === "river") {
     return { longestRiver: water.longestRiver, islandCount: 0 };
   }
 

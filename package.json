@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import ./src/__tests__/resolve-ts.mjs --test src/__tests__/*.test.ts"
   },
   "dependencies": {
     "i18next": "^26.3.4",

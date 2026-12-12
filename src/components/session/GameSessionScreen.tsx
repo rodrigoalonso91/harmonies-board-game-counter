@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { BoardSide } from "@/types";
-import { hasWaterProgress, useActivePlayer, useGameSession } from "@/state";
+import { useActivePlayer, useGameSession } from "@/state";
 import { CategoryScoringView } from "../category";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { PlayerScoreSheet } from "../sheet";
@@ -10,6 +10,8 @@ import { BoardSideToggle, ConfirmDialog, ScoringModeToggle } from "../ui";
 import { AppHeader } from "./AppHeader";
 import { PlayerTabs } from "./PlayerTabs";
 import { usePlayerName } from "./player-presentation";
+import { sideChanges } from "@/lib";
+import { ModuleEditor } from "./ModuleControls";
 
 type PendingAction = "reset-player" | "rematch" | "new-game" | "board-side";
 
@@ -25,11 +27,10 @@ export function GameSessionScreen() {
   const activeName = resolvePlayerName(player, activeIndex);
   const byPlayer = session.scoringMode === "by-player";
 
-  // Cambiar de lado normaliza el agua de todos: solo se confirma si hay algo que perder.
   const requestBoardSide = (side: BoardSide) => {
     if (side === boardSide) return;
 
-    if (hasWaterProgress(session)) {
+    if (sideChanges(session, side).lost.length) {
       setPendingBoardSide(side);
       setPending("board-side");
       return;
@@ -59,7 +60,10 @@ export function GameSessionScreen() {
     },
     "board-side": {
       title: t("session.boardSideTitle"),
-      description: t("session.boardSideConfirm", { side: pendingBoardSide }),
+      description: t("session.boardSideConfirm", {
+        side: pendingBoardSide,
+        groups: sideChanges(session, pendingBoardSide).lost.map((key) => t("totals." + key)).join(", "),
+      }),
       confirmLabel: t("session.boardSideChange"),
       onConfirm: () => setBoardSide(pendingBoardSide),
     },
@@ -113,6 +117,7 @@ export function GameSessionScreen() {
           </div>
         </AppHeader>
 
+        <ModuleEditor />
         {byPlayer ? (
           <>
             <PlayerTabs />

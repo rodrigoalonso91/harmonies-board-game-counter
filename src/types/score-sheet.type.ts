@@ -1,4 +1,4 @@
-export type BoardSide = "A" | "B";
+export type BoardSide = "A" | "B" | "C" | "D";
 
 export interface TreeScoreInput {
   greenOnly: number;
@@ -32,6 +32,9 @@ export interface PlayerScoreSheet {
   validBuildings: number;
   animalPoints: number;
   natureSpiritPoints: number;
+  sanctuaryMatches: number;
+  soloWhispers: number;
+  pairedWhispers: number;
 }
 
 /** Cambio parcial sobre una hoja. Los grupos anidados se mezclan de forma superficial. */
@@ -43,6 +46,9 @@ export interface PlayerScoreSheetPatch {
   validBuildings?: number;
   animalPoints?: number;
   natureSpiritPoints?: number;
+  sanctuaryMatches?: number;
+  soloWhispers?: number;
+  pairedWhispers?: number;
 }
 
 export interface LandscapeBreakdown {
@@ -58,6 +64,8 @@ export interface ScoreBreakdown {
   landscapes: LandscapeBreakdown;
   animals: number;
   natureSpirits: number;
+  sanctuaries: number;
+  whispers: number;
   total: number;
 }
 

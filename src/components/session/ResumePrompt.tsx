@@ -1,4 +1,7 @@
 "use client";
+import { useState } from "react";
+import { ModuleSummary } from "./ModuleControls";
+import { ConfirmDialog } from "../ui";
 import { useTranslation } from "react-i18next";
 import { calculateScore } from "@/lib";
 import { useGameState } from "@/state";
@@ -8,6 +11,7 @@ import { AppHeader } from "./AppHeader";
 import { PLAYER_DOT_CLASS, usePlayerName } from "./player-presentation";
 
 export function ResumePrompt() {
+  const [discard, setDiscard] = useState(false);
   const { t } = useTranslation();
   const { state, dispatch } = useGameState();
   const resolvePlayerName = usePlayerName();
@@ -23,6 +27,7 @@ export function ResumePrompt() {
         </AppHeader>
 
         <Section title={t("resume.title")} description={t("resume.description")}>
+          <ModuleSummary config={savedSession} />
           <ul className="grid gap-2">
             {savedSession.players.map((player, index) => (
               <li
@@ -37,7 +42,7 @@ export function ResumePrompt() {
                   {resolvePlayerName(player, index)}
                 </span>
                 <span className="text-lg font-semibold tabular-nums text-slate-950">
-                  {calculateScore(player.sheet, savedSession.boardSide).total}
+                  {calculateScore(player.sheet, savedSession).total}
                 </span>
               </li>
             ))}
@@ -53,7 +58,7 @@ export function ResumePrompt() {
             </button>
             <button
               type="button"
-              onClick={() => dispatch({ type: "DISCARD_SAVED" })}
+              onClick={() => setDiscard(true)}
               className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-500 hover:text-slate-950"
             >
               {t("resume.newGame")}
@@ -61,6 +66,14 @@ export function ResumePrompt() {
           </div>
         </Section>
       </div>
+      <ConfirmDialog
+        open={discard}
+        title={t("session.newGameTitle")}
+        description={t("session.newGameConfirm")}
+        confirmLabel={t("session.newGame")}
+        onCancel={() => setDiscard(false)}
+        onConfirm={() => dispatch({ type: "DISCARD_SAVED" })}
+      />
     </main>
   );
 }

@@ -1,5 +1,7 @@
+import { RULES } from "./rules";
 import type {
   BoardSide,
+  ScoringConfig,
   PlayerScoreSheet,
   PlayerScoreSheetPatch,
   TokenKind,
@@ -20,11 +22,9 @@ export interface ScoringStep {
   write: (value: number) => PlayerScoreSheetPatch;
 }
 
-export const SCORING_STEP_COUNT = 11;
-
-/** El paso de agua depende del lado: río en A, islas en B. Nunca los dos. */
+/** El paso de agua depende del lado: río en A/C/D, islas en B. Nunca los dos. */
 function waterStep(boardSide: BoardSide): ScoringStep {
-  if (boardSide === "B") {
+  if (RULES[boardSide].water === "islands") {
     return {
       id: "water-islands",
       token: "water",
@@ -47,13 +47,13 @@ function waterStep(boardSide: BoardSide): ScoringStep {
   };
 }
 
-export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
-  return [
+export function getScoringSteps({ boardSide, modules }: ScoringConfig): ScoringStep[] {
+  const steps: ScoringStep[] = [
     {
       id: "trees-green-only",
       token: "grass",
       labelKey: "landscapes.trees.greenOnly.label",
-      helpKey: "landscapes.trees.greenOnly.help",
+      helpKey: boardSide === "D" ? "crescendo.greenOnly" : "landscapes.trees.greenOnly.help",
       min: 0,
       read: (sheet) => sheet.trees.greenOnly,
       write: (greenOnly) => ({ trees: { greenOnly } }),
@@ -62,7 +62,7 @@ export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
       id: "trees-brown-green",
       token: "grass",
       labelKey: "landscapes.trees.brownGreen.label",
-      helpKey: "landscapes.trees.brownGreen.help",
+      helpKey: boardSide === "D" ? "crescendo.brownGreen" : "landscapes.trees.brownGreen.help",
       min: 0,
       read: (sheet) => sheet.trees.brownGreen,
       write: (brownGreen) => ({ trees: { brownGreen } }),
@@ -71,7 +71,7 @@ export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
       id: "trees-double-brown-green",
       token: "grass",
       labelKey: "landscapes.trees.doubleBrownGreen.label",
-      helpKey: "landscapes.trees.doubleBrownGreen.help",
+      helpKey: boardSide === "D" ? "crescendo.doubleBrownGreen" : "landscapes.trees.doubleBrownGreen.help",
       min: 0,
       read: (sheet) => sheet.trees.doubleBrownGreen,
       write: (doubleBrownGreen) => ({ trees: { doubleBrownGreen } }),
@@ -104,7 +104,7 @@ export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
       id: "field-groups",
       token: "field",
       labelKey: "landscapes.fields.groups.label",
-      helpKey: "landscapes.fields.groups.help",
+      helpKey: boardSide === "D" ? "crescendo.fields" : "landscapes.fields.groups.help",
       min: 0,
       read: (sheet) => sheet.fieldGroups,
       write: (fieldGroups) => ({ fieldGroups }),
@@ -113,7 +113,7 @@ export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
       id: "valid-buildings",
       token: "building",
       labelKey: "landscapes.buildings.valid.label",
-      helpKey: "landscapes.buildings.valid.help",
+      helpKey: boardSide === "C" ? "crescendo.buildings" : "landscapes.buildings.valid.help",
       min: 0,
       read: (sheet) => sheet.validBuildings,
       write: (validBuildings) => ({ validBuildings }),
@@ -128,7 +128,9 @@ export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
       read: (sheet) => sheet.animalPoints,
       write: (animalPoints) => ({ animalPoints }),
     },
-    {
+  ];
+  if (modules.natureSpirits) {
+    steps.push({
       id: "nature-spirit-points",
       token: "spirit",
       labelKey: "natureSpirit.totalPoints",
@@ -136,11 +138,42 @@ export function getScoringSteps(boardSide: BoardSide): ScoringStep[] {
       min: 0,
       read: (sheet) => sheet.natureSpiritPoints,
       write: (natureSpiritPoints) => ({ natureSpiritPoints }),
-    },
-  ];
+    });
+  }
+  if (modules.sanctuaries) {
+    steps.push({
+      id: "sanctuary-matches",
+      token: "sanctuary",
+      labelKey: "crescendo.matches",
+      helpKey: "crescendo.matchesHelp",
+      min: 0,
+      read: (sheet) => sheet.sanctuaryMatches,
+      write: (sanctuaryMatches) => ({ sanctuaryMatches }),
+    });
+  }
+  if (modules.whispers) {
+    steps.push({
+      id: "solo-whispers",
+      token: "whisper",
+      labelKey: "crescendo.solo",
+      helpKey: "crescendo.soloHelp",
+      min: 0,
+      read: (sheet) => sheet.soloWhispers,
+      write: (soloWhispers) => ({ soloWhispers }),
+    }, {
+      id: "paired-whispers",
+      token: "whisper",
+      labelKey: "crescendo.paired",
+      helpKey: modules.natureSpirits ? "crescendo.pairedHelp" : "crescendo.animalHelp",
+      min: 0,
+      read: (sheet) => sheet.pairedWhispers,
+      write: (pairedWhispers) => ({ pairedWhispers }),
+    });
+  }
+  return steps;
 }
 
-export function clampStepIndex(index: number): number {
+export function clampStepIndex(index: number, count: number): number {
   if (!Number.isInteger(index)) return 0;
-  return Math.min(SCORING_STEP_COUNT - 1, Math.max(0, index));
+  return Math.min(count - 1, Math.max(0, index));
 }

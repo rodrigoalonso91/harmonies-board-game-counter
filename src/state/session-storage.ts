@@ -1,76 +1,91 @@
-import type { GameSession } from "@/types";
-import { MAX_PLAYERS } from "@/types";
-import { clampStepIndex } from "@/lib";
+import type { GameSession, PlayerScoreSheet } from "@/types";
+import { MAX_PLAYERS, PLAYER_COLORS } from "@/types";
+import {
+  BOARD_SIDES, DEFAULT_MODULES, clampStepIndex, getScoringSteps,
+  isCount, normalizeWaterForSide,
+} from "@/lib";
 import { SESSION_SCHEMA_VERSION } from "./game-session-reducer";
 
 const STORAGE_KEY = "harmonies-points:session";
 
-/**
- * `scoringMode` y `activeStepIndex` se agregaron después de la v1 del esquema.
- * Son aditivos y tienen valor por defecto, así que no justifican subir la
- * versión: una partida guardada antes de esa feature se sigue pudiendo continuar.
- */
-type StoredSession = Omit<GameSession, "scoringMode" | "activeStepIndex"> &
-  Partial<Pick<GameSession, "scoringMode" | "activeStepIndex">>;
-
-/**
- * Validación defensiva: una sesión de otra `schemaVersion`, corrupta o escrita a
- * mano se descarta en silencio y la app arranca en el setup.
- */
-function isValidSession(candidate: unknown): candidate is StoredSession {
-  if (typeof candidate !== "object" || candidate === null) return false;
-
-  const session = candidate as Partial<GameSession>;
-
-  return (
-    session.schemaVersion === SESSION_SCHEMA_VERSION &&
-    typeof session.id === "string" &&
-    (session.boardSide === "A" || session.boardSide === "B") &&
-    Array.isArray(session.players) &&
-    session.players.length > 0 &&
-    session.players.length <= MAX_PLAYERS &&
-    session.players.every((player) => typeof player?.id === "string" && !!player?.sheet) &&
-    typeof session.activePlayerId === "string" &&
-    session.players.some((player) => player.id === session.activePlayerId)
-  );
+function validSheet(sheet: PlayerScoreSheet) {
+  if (!sheet?.trees || !sheet.mountains || !sheet.water) return false;
+  const { trees, mountains, water } = sheet;
+  return [
+    trees.greenOnly, trees.brownGreen, trees.doubleBrownGreen,
+    mountains.height1, mountains.height2, mountains.height3,
+    mountains.isolatedHeight1, mountains.isolatedHeight2, mountains.isolatedHeight3,
+    water.longestRiver, water.islandCount, sheet.fieldGroups, sheet.validBuildings,
+    sheet.animalPoints, sheet.natureSpiritPoints,
+    sheet.sanctuaryMatches, sheet.soloWhispers, sheet.pairedWhispers,
+  ].every(isCount);
 }
 
-function withDefaults(session: StoredSession): GameSession {
+export function restoreSession(candidate: unknown): GameSession | null {
+  if (!candidate || typeof candidate !== "object") return null;
+  const session = candidate as Partial<GameSession>;
+  const { schemaVersion, boardSide, players, activePlayerId, status } = session;
+  const legacy = schemaVersion === 1;
+  const modules = legacy ? DEFAULT_MODULES : session.modules;
+  if (
+    (!legacy && schemaVersion !== SESSION_SCHEMA_VERSION) ||
+    !boardSide || !BOARD_SIDES.includes(boardSide) ||
+    (legacy && boardSide !== "A" && boardSide !== "B") ||
+    !modules || typeof modules.natureSpirits !== "boolean" ||
+    typeof modules.sanctuaries !== "boolean" || typeof modules.whispers !== "boolean" ||
+    typeof session.id !== "string" || typeof activePlayerId !== "string" ||
+    typeof session.createdAt !== "number" || typeof session.updatedAt !== "number" ||
+    (status !== "scoring" && status !== "finished") ||
+    !Array.isArray(players) || !players.length || players.length > MAX_PLAYERS ||
+    !players.every((player) => typeof player?.id === "string" &&
+      typeof player.name === "string" && PLAYER_COLORS.includes(player.color)) ||
+    new Set(players.map((player) => player.id)).size !== players.length ||
+    !players.some((player) => player.id === activePlayerId)
+  ) return null;
+
+  const restored = players.map((player) => ({
+    ...player,
+    sheet: legacy
+      ? { ...player.sheet, sanctuaryMatches: 0, soloWhispers: 0, pairedWhispers: 0 }
+      : player.sheet,
+  }));
+  if (!restored.every(({ sheet }) => validSheet(sheet))) return null;
+  const steps = getScoringSteps({ boardSide, modules });
   return {
-    ...session,
+    id: session.id,
+    schemaVersion: SESSION_SCHEMA_VERSION,
+    createdAt: session.createdAt,
+    updatedAt: session.updatedAt,
+    status, boardSide, modules, activePlayerId,
+    players: restored.map(({ sheet, ...player }) => ({
+      ...player,
+      sheet: { ...sheet, water: normalizeWaterForSide(sheet.water, boardSide) },
+    })),
     scoringMode: session.scoringMode === "by-category" ? "by-category" : "by-player",
-    activeStepIndex: clampStepIndex(session.activeStepIndex ?? 0),
+    activeStepIndex: clampStepIndex(session.activeStepIndex ?? 0, steps.length),
   };
 }
 
-export function loadSession(): GameSession | null {
-  if (typeof window === "undefined") return null;
-
+export function loadSession() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-
-    const parsed: unknown = JSON.parse(raw);
-    return isValidSession(parsed) ? withDefaults(parsed) : null;
+    if (raw === null) return { savedSession: null, unreadable: false };
+    const savedSession = restoreSession(JSON.parse(raw));
+    return { savedSession, unreadable: !savedSession };
   } catch {
-    return null;
+    return { savedSession: null, unreadable: true };
   }
 }
 
 export function saveSession(session: GameSession): void {
-  if (typeof window === "undefined") return;
-
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   } catch {
-    // Sin localStorage (modo privado restrictivo, cuota llena) la app sigue
-    // funcionando; solo se pierde la persistencia.
+    // Sin almacenamiento disponible se puede seguir puntuando en memoria.
   }
 }
 
 export function clearSession(): void {
-  if (typeof window === "undefined") return;
-
   try {
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {

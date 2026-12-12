@@ -1,5 +1,6 @@
 "use client";
 import { useGameState } from "@/state";
+import { DeveloperFooter } from "../DeveloperFooter";
 import { GameResults } from "./GameResults";
 import { GameSessionScreen } from "./GameSessionScreen";
 import { GameSetup } from "./GameSetup";
@@ -15,11 +16,17 @@ export function GameRouter() {
     return <main className="min-h-screen bg-[radial-gradient(circle_at_top,#fef3c7,#f8fafc_48%,#dbeafe)]" />;
   }
 
+  let screen = <GameSetup />;
   if (state.session) {
-    return state.session.status === "finished" ? <GameResults /> : <GameSessionScreen />;
+    screen = state.session.status === "finished" ? <GameResults /> : <GameSessionScreen />;
+  } else if (state.savedSession) {
+    screen = <ResumePrompt />;
   }
 
-  if (state.savedSession) return <ResumePrompt />;
-
-  return <GameSetup />;
+  return (
+    <>
+      {screen}
+      <DeveloperFooter />
+    </>
+  );
 }
